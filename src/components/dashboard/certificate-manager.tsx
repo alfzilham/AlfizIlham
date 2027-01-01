@@ -250,7 +250,7 @@ function CertificateModal({
     setMessage('');
     try {
       setProgress(0);
-      const res = await uploadFile(f, 'certificates', setProgress);
+      const res = await uploadFile(f, 'certificates', setProgress, 'certificate');
       setFile({ url: res.url, key: res.key, type: f.type === 'application/pdf' ? 'pdf' : 'image', name: f.name });
       setErrors((e) => ({ ...e, fileUrl: '' }));
     } catch (err) {

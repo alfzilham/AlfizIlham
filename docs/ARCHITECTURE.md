@@ -61,6 +61,8 @@ src/
     db, auth, session  Prisma client, credential and session logic
     storage            S3 client, presigned upload, key naming, public URL
     preview            og:image and screenshot resolution, SSRF guard
+    image-rules        WebP size and quality limits
+    image-optimize     Server side WebP conversion (sharp)
     email, ga          EmailJS and GA4 clients
     api-keys           MCP key generation and lookup
     settings, content  Stored settings and static portfolio copy
@@ -69,6 +71,7 @@ src/
   middleware.ts        Session gate for /dashboard and /login
 prisma/schema.prisma   Database schema
 scripts/hash-password.mjs
+scripts/convert-images.mjs  One-off WebP conversion of stored images
 ```
 
 Rules that keep the layout predictable:
@@ -129,6 +132,7 @@ sequenceDiagram
     participant A as Server action
     participant S as Object storage
 
+    B->>B: convert image to WebP (PDF unchanged)
     B->>A: createUploadUrl(kind, contentType, size)
     A->>A: requireAdmin, check type and size limit
     A->>S: presign PUT for new key

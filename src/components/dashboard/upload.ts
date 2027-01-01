@@ -1,9 +1,17 @@
 'use client';
 
 import { createUploadUrl } from '@/app/dashboard/actions';
+import type { ImageProfile } from '@/lib/image-rules';
+import { convertToWebp } from './convert-image';
 
-/** Uploads a file straight to the bucket with a presigned URL. Returns the stored key and URL. */
-export async function uploadFile(file: File, kind: 'projects' | 'certificates' | 'avatars', onProgress?: (pct: number) => void) {
+/** Uploads a file straight to the bucket with a presigned URL. Images with a profile are converted to WebP first. Returns the stored key and URL. */
+export async function uploadFile(
+  input: File,
+  kind: 'projects' | 'certificates' | 'avatars',
+  onProgress?: (pct: number) => void,
+  profile?: ImageProfile,
+) {
+  const file = profile ? await convertToWebp(input, profile) : input;
   const contentType = file.type === 'image/jpg' ? 'image/jpeg' : file.type;
   const res = await createUploadUrl({ kind, contentType, size: file.size });
   if (!res.ok) throw new Error(res.message);

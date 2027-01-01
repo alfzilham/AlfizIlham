@@ -1,4 +1,6 @@
 import 'server-only';
+import { optimizeImage } from './image-optimize';
+import { IMAGE_RULES } from './image-rules';
 import { newKey, putObject, publicUrl, storageConfigured } from './storage';
 
 const UA = 'Mozilla/5.0 (compatible; AlfizPortfolioBot/1.0; +https://alfizilham.my.id)';
@@ -69,8 +71,9 @@ async function copyToStorage(imageUrl: string) {
   if (!type.startsWith('image/')) throw new Error('The preview link is not an image.');
   const buf = new Uint8Array(await res.arrayBuffer());
   if (buf.byteLength > 8 * 1024 * 1024) throw new Error('The preview image is larger than 8 MB.');
-  const key = newKey('projects', type === 'image/jpg' ? 'image/jpeg' : type);
-  await putObject(key, buf, type);
+  const image = await optimizeImage(buf, type === 'image/jpg' ? 'image/jpeg' : type, IMAGE_RULES.preview);
+  const key = newKey('projects', image.contentType);
+  await putObject(key, image.body, image.contentType);
   return { url: publicUrl(key), key };
 }
 
@@ -116,8 +119,9 @@ async function copyIconToStorage(iconUrl: string) {
   const type = sniffImage(buf);
   if (!type) throw new Error('not a PNG, JPG, WEBP, GIF or ICO image');
   if (!storageConfigured()) return { url: iconUrl, key: null as string | null };
-  const key = newKey('projects', type);
-  await putObject(key, buf, type);
+  const image = await optimizeImage(buf, type, IMAGE_RULES.icon);
+  const key = newKey('projects', image.contentType);
+  await putObject(key, image.body, image.contentType);
   return { url: publicUrl(key), key };
 }
 

@@ -131,7 +131,7 @@ Preview resolution when a Live URL is given (`fetchProjectPreview`):
 1. Validate the URL (`assertPublicUrl`). Reject non-http(s) schemes and local or private hosts: `localhost`, `*.local`, `*.internal`, `127.*`, `10.*`, `192.168.*`, `172.16-31.*`, `169.254.*`, `0.0.0.0`, `[::1]`.
 2. Fetch the page (8 s timeout) and read `og:image`, then `twitter:image`.
 3. If none, request a screenshot from Microlink (25 s timeout, 1440 by 900 viewport).
-4. Copy the resulting image into the bucket and store its key.
+4. Convert the resulting image to WebP (see section 6), copy it into the bucket and store its key.
 5. If everything fails, the admin uploads an image manually.
 
 ### 4.5 Certificates
@@ -211,7 +211,10 @@ API keys:
 
 - S3-compatible, `forcePathStyle` enabled, default region `us-east-2` when `S3_REGION` is empty.
 - Uploads use presigned `PUT` URLs created by `createUploadUrl`. The browser uploads directly to the bucket.
-- Limits: project previews 5 MB (PNG, JPG, WEBP, and similar images, never PDF), certificates 10 MB (PDF, PNG, JPG, WEBP).
+- Limits: project previews 5 MB (PNG, JPG, WEBP, and similar images, never PDF), certificates 10 MB (PDF, PNG, JPG, WEBP). The dashboard checks the size after conversion.
+- Images are converted to WebP without upscaling. Longest side and quality: previews 1600 px / 82, icons 256 px / 90, certificates 2000 px / 90 (`src/lib/image-rules.ts`).
+- The original is kept for PDF and ICO files, animations, a WebP already within the limit, and when the WebP result is not smaller. Avatars are not converted.
+- Dashboard uploads are converted in the browser (`convert-image.ts`). Images fetched by the server are converted with `sharp` (`image-optimize.ts`).
 - Keys are namespaced `projects/...` and `certificates/...`.
 - Public URL: `S3_PUBLIC_URL/<key>` when set, otherwise `/api/files/<key>`.
 - `/api/files/*` only serves keys matching `^(projects|certificates)/[\w./-]+$`, rejects `..`, and responds with a one-year immutable cache header.

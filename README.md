@@ -77,7 +77,7 @@ Every integration is optional on the first run. If a value is missing, the dashb
 ```json
 [
   {
-    "AllowedOrigins": ["https://alfizilham.my.id", "http://localhost:3000"],
+    "AllowedOrigins": ["https://alfizilham.vercel.app", "https://alfizilham.my.id", "http://localhost:3000"],
     "AllowedMethods": ["PUT", "GET"],
     "AllowedHeaders": ["Content-Type"],
     "MaxAgeSeconds": 3600
@@ -87,7 +87,21 @@ Every integration is optional on the first run. If a value is missing, the dashb
 
 Note: Neon Object Storage is still in beta, so the endpoint and the way keys are created may change. The code uses the standard AWS S3 SDK with `forcePathStyle`, so Cloudflare R2 or AWS S3 can replace it without code changes.
 
-File limits: project previews are up to 5 MB (PNG, JPG, WEBP), and certificates are up to 10 MB (PDF, PNG, JPG, WEBP).
+File limits: project previews are up to 5 MB (PNG, JPG, WEBP), and certificates are up to 10 MB (PDF, PNG, JPG, WEBP). The limit applies to the file after conversion.
+
+## Image conversion
+
+Images are converted to WebP before they are stored, without upscaling. PDFs and ICO icons are left as they are, and the original is kept when the WebP version would not be smaller.
+
+| Image | Longest side | Quality |
+| --- | --- | --- |
+| Project preview | 1600 px | 82 |
+| Project icon | 256 px | 90 |
+| Certificate | 2000 px | 90 |
+
+Dashboard uploads are converted in the browser. Previews and icons fetched from a Live URL are converted on the server with `sharp`. A browser that cannot encode WebP (for example Safari) uploads the original file.
+
+To convert images stored before this behavior existed, run `node scripts/convert-images.mjs` (dry run), then `node scripts/convert-images.mjs --apply`. It needs Node 22.18 or newer and a `.env` that points to the target database and bucket. Original objects are not deleted.
 
 ## Automatic project previews
 
