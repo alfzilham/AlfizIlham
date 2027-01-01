@@ -186,7 +186,7 @@ flowchart TD
     I -->|"yes"| J["Use screenshot"]
     I -->|"no"| M
     ERR --> M
-    H --> K["Copy image into bucket"]
+    H --> K["Convert to WebP, copy into bucket"]
     J --> K
     M --> N["Presigned PUT directly to bucket"]
     K --> O["Save as Draft"]
@@ -208,6 +208,7 @@ sequenceDiagram
     participant B as Bucket
 
     A->>UI: Choose image
+    UI->>UI: Convert to WebP if smaller
     UI->>S: kind, content type, size
     S->>S: requireAdmin, check type and size
     alt storage not configured
