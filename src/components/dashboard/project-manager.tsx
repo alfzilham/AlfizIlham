@@ -276,7 +276,7 @@ function ProjectModal({ project, open, onClose, onSaved }: { project: ProjectRow
     setMessage('');
     try {
       setUploadingIcon(0);
-      const res = await uploadFile(file, 'projects', setUploadingIcon);
+      const res = await uploadFile(file, 'projects', setUploadingIcon, 'icon');
       setIcon({ url: res.url, key: res.key, source: 'upload' });
     } catch (err) {
       setMessage(err instanceof Error ? err.message : 'Upload failed.');
@@ -292,7 +292,7 @@ function ProjectModal({ project, open, onClose, onSaved }: { project: ProjectRow
     setMessage('');
     try {
       setUploading(0);
-      const res = await uploadFile(file, 'projects', setUploading);
+      const res = await uploadFile(file, 'projects', setUploading, 'preview');
       setImage({ url: res.url, key: res.key, source: 'upload' });
     } catch (err) {
       setMessage(err instanceof Error ? err.message : 'Upload failed.');
