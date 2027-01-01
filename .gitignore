@@ -10,3 +10,5 @@ next-env.d.ts
 graphify-out/
 .claude/
 .agents/
+# Written by scripts/convert-images.mjs --apply
+image-migration-*.json
